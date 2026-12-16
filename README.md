@@ -62,11 +62,28 @@ sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 ```
 *Verificación*: Se muestra una línea limpia terminada en ```noble stable``` sin mensajes de fallo.
 
-#### Instalar Docker Engine y plugin Compose
+##### Instalar Docker Engine y plugin Compose
 Actualizar la lista con el nuevo repositorio e instalar todos los paquetes de Docker.
 ```bash
 sudo apt update && sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 *Verificación*: Tras completar la descarga e instalación (unos 30 segundos), recuperas el control de la terminal.
 
-### (Opcional) Configurar permisos para usar Docker sin ```sudo``` y comprobar versiones
+###### (Opcional) Configurar permisos para usar Docker sin ```sudo``` y comprobar versiones
+```bash
+# Configurar permisos de Docker para usar sin sudo
+sudo usermod -aG docker $USER && newgrp docker
+# Comprobar la versión de Docker instalada en el sistema
+docker --version
+docker compose version
+```
+*Verificación*: La terminal imprime los números de versión tanto de ```Docker --version``` como de ```Docker Compose version``` sin ningún error de permisos (permission denied).
+
+#### Preparación de la carpeta de trabajo
+Crear un directorio limpio para alojar los archivos de configuración del proyecto y acceder a él.
+```bash
+# Crear directorio
+mkdir wp-docker-mysql
+# Acceder al directorio
+cd wp-docker-mysql
+```
