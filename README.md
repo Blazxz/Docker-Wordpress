@@ -41,7 +41,7 @@ sudo ufw status
 
 ### Introducción
 
-### Arquitectura a montar
+#### Arquitectura a montar
 Durante dicho proyecto, se va a realizar y levantar los siguientes contenedores interconectados dentro de una misma red interna de Docker.
 * **MySQL(db)**: El sistema gestor de bases de datos donde se guardarán las tablas de WordPress.
 * **WordPress(wordpress)**: El servidor web Apache con PHP y la aplicación WordPress.
@@ -60,7 +60,7 @@ echo
 $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | 
 sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 ```
-*Verificación*: Se muestra una línea limpia terminada en ```noble stable``` sin mensajes de fallo.
+*Verificación*: Se muestra una línea limpia terminada en **noble stable** sin mensajes de fallo.
 
 ##### Instalar Docker Engine y plugin Compose
 Actualizar la lista con el nuevo repositorio e instalar todos los paquetes de Docker.
@@ -87,3 +87,97 @@ mkdir wp-docker-mysql
 # Acceder al directorio
 cd wp-docker-mysql
 ```
+*Verificación*: El cursor de la terminal te situará dentro de ```~/wp-docker-mysql$```.
+
+#### Creación del archivo de variables de entorno (.env) con las credenciales del aula
+Dentro de la carpeta ```wp-docker-mysql/```, crear un archivo oculto llamado .env (puedes usar nano .env o tu editor de código) y pegar las siguientes credenciales de aula:
+
+```env
+DB_NAME=wpdb
+DB_USER=wp
+DB_PASSWORD=Wp!2026
+DB_ROOT_PASSWORD=Root!2026
+# Nota: Guarda el archivo. Docker Compose leerá estas variables automáticamente para configurar tanto MySQL como WordPress y phpMyAdmin.
+```
+#### Creación de un archivo ```docker-compose.yaml``` (MySQL 8.0 + WordPress + phpMyAdmin)
+En la misma carpeta ```wp-docker-mysql/```, crear el archivo ```docker-compose.yml``` con el siguiente contenido para MySQL:
+```yaml
+services:
+ db:
+  image: mysql:8.0
+  environment:
+   MYSQL_DATABASE: ${DB_NAME}
+   MYSQL_USER: ${DB_USER}
+   MYSQL_PASSWORD: ${DB_PASSWORD}
+   MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+  volumes:
+   - db_data:/var/lib/mysql
+  restart: unless-stopped
+  wordpress:
+   image: wordpress:latest
+   depends_on:
+    - db
+   ports:
+    - "8080:80"
+   environment:
+    WORDPRESS_DB_HOST: db:3306
+    WORDPRESS_DB_NAME: ${DB_NAME}
+    WORDPRESS_DB_USER: ${DB_USER}
+    WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+   volumes:
+   - wp_data:/var/www/html
+   restart: unless-stopped
+  phpmyadmin:
+   image: phpmyadmin:latest
+   depends_on:
+    - db
+    ports:
+     - "8081:80"
+    environment:
+     PMA_HOST: db
+     PMA_USER: ${DB_USER}
+     PMA_PASSWORD: ${DB_PASSWORD}
+     restart: unless-stopped
+   volumes:
+    db_data:
+    wp_data:
+```
+*Verificación*: Ejecutar ```docker compose config``` para validar que el **YAML** es correcto y que Docker Compose lee bien las variables del **.env**.
+
+##### Explicación los contenedores del arhivo ```docker-compose.yaml```
+* **db**: Descarga la imagen oficial de mysql:8.0, crea la base de datos wpdb y el usuario wp usando las variables del .env              (fíjarse en el prefijo MYSQL_ en lugar de otro por ejemplo MARIADB_).
+* **wordpress**: El contenedor se conecta al servicio db por el puerto interno 3306 y publica la web en el puerto 8080 del equipo informático.
+* **phpmyadmin**: El contenedor se conecta a db y expone el gestor web en el puerto 8081.
+* **volumes**: Crea los volúmenes persistentes db_data y wp_data para que los datos no se pierdan si se apagan o reinician los                contenedores.
+
+#### Descargar las imágenes y levantar los contenedores del archivo ```docker-compose.yaml```
+Desde la terminal (asegurándote de estar dentro de ```wp-docker-mysql/```), descargar las imágenes y arrancar los servicios en segundo plano:
+```bash
+# Levantar los contenedores del archivo docker-compose.yaml
+docker compose up -d
+```
+*Verificación*: **Docker descargará mysql:8.0, wordpress:latest y phpmyadmin:latest y finalizará mostrando Started** para los tres servicios.
+
+Después, comprobar que los tres contenedores están activos y obtener la IP de la máquina:
+```bash
+# Comprobar los contenedores Docker activos en sistema
+docker compose ps
+# Comprobar las interfaces virtuales creadas
+ip a / ip addr show
+```
+
+En la tabla de contenedores, en la columna STATUS se debe visualizar que db, wordpress y phpmyadmin figuran como Up o running. Debajo aparecerá la dirección IP local (por ejemplo 192.168.1.X en la interfaz ens33). Esperar unos 20 segundos para que MySQL 8 termine su inicialización inicial y ya se podrá abrir http://localhost:8080 (WordPress) y http://localhost:8081 (phpMyAdmin) en el navegador. (*Nota: MySQL 8 puede tardar entre 15 y 30 segundos la primera vez en inicializar los archivos internos de la base de datos*).
+
+##### Completar el asistente de instalación de WordPress
+Abrir el navegador web y entrar en la dirección de WordPress:
+* **En el propio equipo**: En la pestaña del navegador http://localhost:8080 / http://127.0.0.1:8080, seleccionar el idioma deseado y pulsar Continuar.
+*  **En caso de querer unirse desde otro equipo del edificio corporativo (LAN)**: http://TU_IP_LOCAL:8080 (Se puede averiguar la dirección IP con ```ip a``` en la terminal de Linux o ```ipconfig``` en el Símbolo del sistema de Windows).
+
+(Ejemplo) Completar el asistente inicial con los siguientes datos:
+ 1. Idioma: Español
+ 2. Título del sitio: Práctica IAW - Daniel
+ 3. Nombre de usuario: wpadmin-danielblazquez
+ 4. Contraseña: Generar o escribir una contraseña
+ 5. Correo electrónico: alumno@aula.local
+
+Posteriormente, hacer clic en Instalar WordPress y acceder al Escritorio con las credenciales introducidas anteriormente.
