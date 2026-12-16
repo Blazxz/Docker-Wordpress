@@ -1,9 +1,9 @@
 <div>
   <p>
     <img src="Imagenes/Logos/logo_github.png" width="50">
+    <img src="Imagenes/Logos/Logo_Docker.jpg" width="50">
     <img src="Imagenes/Logos/Logo-Vmware.png" width="50">
     <img src="Imagenes/Logos/Logo-Linux.png" width="50">
-    <img src="Imagenes/Logos/Logo_Docker.jpg" width="50">
   </p>
 </div>
 
