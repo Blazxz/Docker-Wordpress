@@ -169,6 +169,14 @@ ip a / ip addr show
 En la tabla de contenedores, en la columna STATUS se debe visualizar que db, wordpress y phpmyadmin figuran como Up o running. Debajo aparecerá la dirección IP local (por ejemplo 192.168.1.X en la interfaz ens33). Esperar unos 20 segundos para que MySQL 8 termine su inicialización inicial y ya se podrá abrir http://localhost:8080 (WordPress) y http://localhost:8081 (phpMyAdmin) en el navegador. (*Nota: MySQL 8 puede tardar entre 15 y 30 segundos la primera vez en inicializar los archivos internos de la base de datos*).
 
 #### Completar el asistente de instalación de WordPress
+
+##### Requisitos
+* **Configurar la tarjeta de red de la máquina virtual en Adaptador Puente (con Modo promiscuo: Permitir todo   si     usas portátil por Wi-Fi) antes de levantar los contenedores, en caso de emplear el hipervisor denominado   VirtualBox.**
+
+* Escribir explícitamente **http://** en el navegador (y no https://) al entrar por IP.
+
+Una vez mencionados los requisitos previos para completar el asistente de instalación de WordPress, realizar los siguientes pasos a mencionar.
+
 Abrir el navegador web y entrar en la dirección de WordPress:
 * **En el propio equipo**: En la pestaña del navegador http://localhost:8080 / http://127.0.0.1:8080, seleccionar el idioma deseado y pulsar Continuar.
 *  **En caso de querer unirse desde otro equipo del edificio corporativo (LAN)**: http://TU_IP_LOCAL:8080 (Se puede averiguar la dirección IP con ```ip a``` en la terminal de Linux o ```ipconfig``` en el Símbolo del sistema de Windows).
@@ -192,4 +200,23 @@ Para comprobar que todo funciona correctamente:
 
 4. **Comprobar acceso desde la red corporativa (LAN)**: Desde el navegador del equipo anfitrión (fuera de la máquina virtual) o desde otro PC de la misma red, entrar en http://TU_IP_LOCAL:8080 usando la IP que se obtuvo con ```ip a``` en la terminal de Linux o ```ipconfig``` en Windows.
 
-*Verificación*: Carga la portada pública de tu WordPress mostrando la entrada Hola mundo 2.
+*Verificación*: Carga la portada pública de tu WordPress mostrando la entrada *Hola mundo 2*.
+
+#### Resolución de problemas típicos
+En este apartado, se mencionará los problemas que se suelen generar de forma general al realizar la instalación, configuración y comprobación de instalación.
+* **El puerto 8080 ya está ocupado**: Cambiar "8080:80" por "8082:80" en el archivo docker-compose.yml y aplicar el cambio ejecutando:
+```bash
+# Dar de baja los contenedores Docker en el sistema
+docker compose down
+# Dar de alta los contenedores Docker en el sistema en segundo plano
+docker compose up -d
+```
+* **Error al establecer una conexión con la base de datos**: Es habitual en los primeros segundos tras arrancar mysql:8.0 porque el motor tarda un poco más que MariaDB en estar listo. Esperar 20 segundos y recarga la página. Si persiste, revisar que el contenedor db esté en ejecución (docker compose ps) y que WORDPRESS_DB_HOST sea db:3306.
+* Reinstalar toda la práctica desde cero (borrando datos):
+```bash
+# Dar de baja los contenedores Docker en el sistema borrando la información contenida en su interior
+docker compose down -v
+# Dar de alta los contenedores Docker en el sistema en segundo plano
+docker compose up -d
+```
+*(El parámetro -v elimina automáticamente los volúmenes db_data y wp_data asociados al proyecto).*
