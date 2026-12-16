@@ -222,7 +222,7 @@ docker compose down
 docker compose up -d
 ```
 * **Error al establecer una conexión con la base de datos**: Es habitual en los primeros segundos tras arrancar mysql:8.0 porque el motor tarda un poco más que MariaDB en estar listo. Esperar 20 segundos y recarga la página. Si persiste, revisar que el contenedor db esté en ejecución (docker compose ps) y que WORDPRESS_DB_HOST sea db:3306.
-* Reinstalar toda la práctica desde cero (borrando datos):
+* **Reinstalar toda la práctica desde cero (borrando datos)**:
 ```bash
 # Dar de baja los contenedores Docker en el sistema borrando la información contenida en su interior
 docker compose down -v
