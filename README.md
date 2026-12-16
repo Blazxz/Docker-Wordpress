@@ -49,8 +49,14 @@ Durante dicho proyecto, se va a realizar y levantar los siguientes contenedores 
 
 ### Pasos a realizar
 #### Instalación de Docker Engine y Docker Compose
+
 ##### Actualizar repositorios e instalar dependencias previas
 Preparar el sistema para descargar repositorios seguros
+```bash
+sudo apt update && sudo apt install -y ca-certificates curl
+```
+*Verificación*: La terminal termina de instalar los paquetes sin errores en rojo y devuelve el cursor.
+##### Añadir la clave GPG oficial y el repositorio de Docker: Registrar el origen oficial de Docker en Ubuntu:
 ```bash
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
