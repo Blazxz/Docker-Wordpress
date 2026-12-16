@@ -56,6 +56,7 @@ Preparar el sistema para descargar repositorios seguros
 sudo apt update && sudo apt install -y ca-certificates curl
 ```
 *Verificación*: La terminal termina de instalar los paquetes sin errores en rojo y devuelve el cursor.
+
 ##### Añadir la clave GPG oficial y el repositorio de Docker: Registrar el origen oficial de Docker en Ubuntu:
 ```bash
 sudo install -m 0755 -d /etc/apt/keyrings
