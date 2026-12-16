@@ -110,44 +110,47 @@ DB_ROOT_PASSWORD=Root!2026
 En la misma carpeta ```wp-docker-mysql/```, crear el archivo ```docker-compose.yml``` con el siguiente contenido para MySQL:
 ```yaml
 services:
- db:
-  image: mysql:8.0
-  environment:
-   MYSQL_DATABASE: ${DB_NAME}
-   MYSQL_USER: ${DB_USER}
-   MYSQL_PASSWORD: ${DB_PASSWORD}
-   MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-  volumes:
-   - db_data:/var/lib/mysql
-  restart: unless-stopped
-  wordpress:
-   image: wordpress:latest
-   depends_on:
-    - db
-   ports:
-    - "8080:80"
-   environment:
-    WORDPRESS_DB_HOST: db:3306
-    WORDPRESS_DB_NAME: ${DB_NAME}
-    WORDPRESS_DB_USER: ${DB_USER}
-    WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
-   volumes:
-   - wp_data:/var/www/html
-   restart: unless-stopped
-  phpmyadmin:
-   image: phpmyadmin:latest
-   depends_on:
-    - db
-    ports:
-     - "8081:80"
+  db:
+    image: mysql:8.0
     environment:
-     PMA_HOST: db
-     PMA_USER: ${DB_USER}
-     PMA_PASSWORD: ${DB_PASSWORD}
-     restart: unless-stopped
-   volumes:
-    db_data:
-    wp_data:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: unless-stopped
+
+  wordpress:
+    image: wordpress:latest
+    depends_on:
+      - db
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - wp_data:/var/www/html
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    depends_on:
+      - db
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: ${DB_USER}
+      PMA_PASSWORD: ${DB_PASSWORD}
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  wp_data:
 ```
 *Verificación*: Ejecutar ```docker compose config``` para validar que el **YAML** es correcto y que Docker Compose lee bien las variables del **.env**.
 
