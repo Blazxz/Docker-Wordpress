@@ -168,12 +168,12 @@ ip a / ip addr show
 
 En la tabla de contenedores, en la columna STATUS se debe visualizar que db, wordpress y phpmyadmin figuran como Up o running. Debajo aparecerá la dirección IP local (por ejemplo 192.168.1.X en la interfaz ens33). Esperar unos 20 segundos para que MySQL 8 termine su inicialización inicial y ya se podrá abrir http://localhost:8080 (WordPress) y http://localhost:8081 (phpMyAdmin) en el navegador. (*Nota: MySQL 8 puede tardar entre 15 y 30 segundos la primera vez en inicializar los archivos internos de la base de datos*).
 
-##### Completar el asistente de instalación de WordPress
+#### Completar el asistente de instalación de WordPress
 Abrir el navegador web y entrar en la dirección de WordPress:
 * **En el propio equipo**: En la pestaña del navegador http://localhost:8080 / http://127.0.0.1:8080, seleccionar el idioma deseado y pulsar Continuar.
 *  **En caso de querer unirse desde otro equipo del edificio corporativo (LAN)**: http://TU_IP_LOCAL:8080 (Se puede averiguar la dirección IP con ```ip a``` en la terminal de Linux o ```ipconfig``` en el Símbolo del sistema de Windows).
 
-(Ejemplo) Completar el asistente inicial con los siguientes datos:
+##### (Ejemplo) Completar el asistente inicial con los siguientes datos:
  1. Idioma: Español
  2. Título del sitio: Práctica IAW - Daniel
  3. Nombre de usuario: wpadmin-danielblazquez
@@ -181,3 +181,15 @@ Abrir el navegador web y entrar en la dirección de WordPress:
  5. Correo electrónico: alumno@aula.local
 
 Posteriormente, hacer clic en Instalar WordPress y acceder al Escritorio con las credenciales introducidas anteriormente.
+
+##### Verificación mínima del entorno
+Para comprobar que todo funciona correctamente:
+1. **En WordPress publicar una entrada de prueba**: Dirigirse al menú lateral Entradas > Añadir nueva, crear una entrada titulada *Hola mundo 2*, añadir un párrafo breve, y hacer clic en Publicar (dos veces si pide confirmación).
+
+*Verificación*: Abrir http://localhost:8080 en una nueva pestaña (o hacer clic en el título del sitio arriba a la izquierda) y comprobar que la entrada *Hola mundo 2* aparece en la portada pública.
+
+3. **Verificar la base de datos en phpMyAdmin**: Abrir http://localhost:8081 en otra pestaña. Iniciar sesión con usuario wp y contraseña Wp!2026. En el panel izquierdo, desplegar la base de datos wpdb y verificar que se han creado automáticamente todas las tablas de WordPress (wp_posts, wp_users, wp_options, etc.) y en el cuadro Servidor de base de datos de la derecha figura la versión MySQL 8.0.
+
+4. **Comprobar acceso desde la red corporativa (LAN)**: Desde el navegador del equipo anfitrión (fuera de la máquina virtual) o desde otro PC de la misma red, entrar en http://TU_IP_LOCAL:8080 usando la IP que se obtuvo con ```ip a``` en la terminal de Linux o ```ipconfig``` en Windows.
+
+*Verificación*: Carga la portada pública de tu WordPress mostrando la entrada Hola mundo 2.
